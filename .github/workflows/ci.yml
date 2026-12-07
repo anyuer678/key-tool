@@ -1,0 +1,33 @@
+# CI: 后端接口测试 + 前端静态体检。
+# 本仓已归档，CI 只做"回归兜底"，不发布、不部署。
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install -U pip
+          pip install -r requirements.txt
+
+      - name: Frontend static checks (HTML structure + frontend/backend API parity)
+        run: python tests/test_static_ui.py
+
+      - name: Run tests (pytest)
+        run: python -m pytest tests -q

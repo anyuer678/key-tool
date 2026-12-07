@@ -9,7 +9,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-65%20passed-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-72%20passed-brightgreen)](tests/)
 [![API](https://img.shields.io/badge/API-OpenAI%20compatible-4B8BBE)](https://github.com/anyuer678)
 
 给自用 / 小团队签发带限额的 API Key：**次数、token、有效期、余额**四个维度可组合，任一触顶即失效；`calls=1` 即一次性 key。签发的 key 可直接给 OpenAI SDK / 任意客户端用，消费自动按实际用量结算退差。
@@ -116,15 +116,22 @@ app/
   stats.py           用量聚合统计
   static/            Web 面板（tab + 模板 + 批量）
 keytool.py           CLI
-tests/               65 个测试（含真实 uvicorn 集成）
+tests/               72 个测试（65 个接口测试含真实 uvicorn 集成 + 7 个前端静态体检）
 Dockerfile / docker-compose.yml
 ```
 
 ## 测试
 
 ```powershell
-python -m pytest tests -q
+python -m pytest tests -q          # 全套（接口 + 前端静态体检）
+python tests/test_static_ui.py      # 只跑前端静态体检
 ```
+
+前端静态体检（`tests/test_static_ui.py`）盯的是 `app/static/index.html` 这个单文件前端：
+HTML 结构完整、`<script>/<style>` 闭合、**前端 `fetch` 的每条路径都能在
+`app/main.py` 的路由里找到**（后端改路由名而前端没跟上，是这类单页工具
+最典型的静默故障）、无 `console.log` 残留、以及**明文 key 不落
+localStorage / sessionStorage / cookie**。
 
 ## License
 
